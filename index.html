@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Age Calculator</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(135deg, #6e8efb, #a777e3);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    .container {
+      background-color: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+      padding: 40px;
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+    h1 {
+      font-size: 32px;
+      margin-bottom: 20px;
+      font-weight: 700;
+      color: #333;
+      position: relative;
+    }
+    h1:after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 4px;
+      background: linear-gradient(to right, #6e8efb, #a777e3);
+      border-radius: 2px;
+    }
+    .form { display: flex; flex-direction: column; gap: 20px; }
+    label { font-weight: 600; color: #444; }
+    input {
+        width: 100%;
+      padding: 14px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+    input:focus {
+      border-color: #6e8efb;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(110,142,251,0.2);
+    }
+    .btn-group { display: flex; gap: 10px; justify-content: center; }
+    button {
+      flex: 1;
+      background: linear-gradient(to right, #6e8efb, #a777e3);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(110,142,251,0.4);
+    }
+    #result {
+      margin-top: 20px;
+      padding: 20px;
+      font-size: 20px;
+      font-weight: 600;
+      border-radius: 12px;
+      background: #f8f9fa;
+      min-height: 60px;
+    }
+    .gradient-text {
+      background: linear-gradient(to right, #6e8efb, #a777e3);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .error { color: #e74c3c; font-weight: 500; display: none; }
+    footer { margin-top: 20px; font-size: 13px; color: #555; }
+    footer a { color: #6e8efb; font-weight: 600; text-decoration: none; transition: color 0.3s; }
+    footer a:hover { color: #a777e3; }
+
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background-color: red;
+      opacity: 0.7;
+      transform: rotate(0deg);
+      animation: fall 3s linear forwards;
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Age Calculator</h1>
+    <div class="form">
+      <label for="birthday">Enter your date of birth</label>
+      <input type="date" id="birthday" placeholder="YYYY-MM-DD">
+      <p class="error" id="error"></p>
+      <div class="btn-group">
+        <button id="btn">Calculate</button>
+        <button id="clear">Clear</button>
+      </div>
+      <div id="result">Your age will appear here</div>
+    </div>
+    <footer>
+      <p>© 2025 Age Calculator | Created by ਅਜਨਾਨ💓
+        <a href="https://youtube.com/@with_codecrafter" target="_blank">My YouTube Channel</a>
+      </p>
+    </footer>
+  </div>
+  <div class="confetti" id="confetti"></div>
+
+  <script>
+    const birthdayEl = document.getElementById("birthday");
+    const btnEl = document.getElementById("btn");
+    const clearEl = document.getElementById("clear");
+    const resultEl = document.getElementById("result");
+    const errorEl = document.getElementById("error");
+    const confettiEl = document.getElementById("confetti");
+
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    birthdayEl.max = `${yyyy}-${mm}-${dd}`;
+
+    function calculateAge() {
+      const birthdayValue = birthdayEl.value;
+      errorEl.style.display = "none";
+
+      if (!birthdayValue) {
+        errorEl.textContent = "⚠️ Please enter your date of birth";
+        errorEl.style.display = "block";
+        return;
+      }
+
+      const birthDate = new Date(birthdayValue);
+      const now = new Date();
+
+      if (birthDate > now) {
+        errorEl.textContent = "⚠️ Future dates are not allowed";
+        errorEl.style.display = "block";
+        return;
+      }
+
+      let years = now.getFullYear() - birthDate.getFullYear();
+      let months = now.getMonth() - birthDate.getMonth();
+      let days = now.getDate() - birthDate.getDate();
+
+      if (days < 0) { months--; days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+      if (months < 0) { years--; months += 12; }
+
+      const isBirthday = (birthDate.getDate() === now.getDate() && birthDate.getMonth() === now.getMonth());
+
+      if (isBirthday) {
+        triggerConfetti();
+        animateAge(years);
+        return;
+      }
+
+      resultEl.innerHTML = `
+        You are <span class="gradient-text">${years}</span> years, 
+        <span class="gradient-text">${months}</span> months and 
+        <span class="gradient-text">${days}</span> days old.
+      `;
+    }
+
+    function animateAge(age) {
+      let count = 0;
+      resultEl.innerHTML = `🎉 Happy Birthday! You are now <span class="gradient-text">0</span> years old 🎂`;
+      const span = resultEl.querySelector("span");
+      const interval = setInterval(() => {
+        if (count >= age) { clearInterval(interval); return; }
+        count++;
+        span.textContent = count;
+      }, 50);
+    }
+
+    function triggerConfetti() {
+      for (let i = 0; i < 150; i++) {
+        const confettiPiece = document.createElement("div");
+        confettiPiece.classList.add("confetti-piece");
+        confettiPiece.style.left = Math.random() * window.innerWidth + "px";
+        confettiPiece.style.backgroundColor = `hsl(${Math.random()*360}, 70%, 60%)`;
+        confettiPiece.style.animationDuration = 2 + Math.random()*2 + "s";
+        confettiPiece.style.width = 5 + Math.random()*10 + "px";
+        confettiPiece.style.height = confettiPiece.style.width;
+        confettiEl.appendChild(confettiPiece);
+        setTimeout(() => confettiPiece.remove(), 4000);
+      }
+    }
+
+    btnEl.addEventListener("click", calculateAge);
+    clearEl.addEventListener("click", () => {
+      birthdayEl.value = "";
+      resultEl.textContent = "Your age will appear here";
+      errorEl.style.display = "none";
+    });
+    birthdayEl.addEventListener("change", calculateAge);
+  </script>
+</body>
+</html>
